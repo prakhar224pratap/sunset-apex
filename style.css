@@ -1,0 +1,25 @@
+:root {
+  --bg: #120c2a;
+  --ink: #c9c3e6;
+  --link: #ffd23f;
+  --focus: #7ff6ff;
+  --font: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow-x: clip; background: var(--bg); color: var(--ink); font-family: var(--font); }
+.stage { min-height: 100%; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 0 8px; }
+canvas {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.note { margin: 0; max-width: 60ch; font-size: 12px; line-height: 1.5; text-align: center; }
+.note a { color: var(--link); }
+.note a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

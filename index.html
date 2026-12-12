@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sunset Apex</title>
+  <meta name="description" content="A small pseudo-3D arcade racer. Three laps against the ghost of the fastest lap on the board.">
+  <meta name="theme-color" content="#120c2a">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%232b1650'/%3E%3Crect y='6' width='16' height='3' fill='%23ff9f1c'/%3E%3Crect y='10' width='16' height='6' fill='%235c5866'/%3E%3Crect x='7' y='11' width='2' height='4' fill='%23f4f1e8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <link rel="modulepreload" href="js/main.js">
+</head>
+<body>
+  <main class="stage">
+    <h1 class="sr">Sunset Apex</h1>
+    <p class="sr" id="how">An arcade racer drawn on a canvas. Arrow keys or W A S D drive, space drifts, escape pauses, M turns sound on. On a touch screen, hold the left or right half to steer; the car accelerates by itself.</p>
+    <canvas id="game" width="480" height="270" tabindex="0" aria-label="Sunset Apex, the game" aria-describedby="how"></canvas>
+    <noscript><p class="note">Sunset Apex is drawn with JavaScript; it needs scripting on.</p></noscript>
+    <p class="note">The board keeps three initials, a car, a time and the lap's path, for the 50 fastest laps per track. Everything else stays in this browser. <a href="https://prakhar224pratap.github.io/">Made by Prakhar</a>.</p>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
