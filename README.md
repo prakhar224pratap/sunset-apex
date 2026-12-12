@@ -23,7 +23,7 @@ A lap is recorded as the car's position ten times a second. Your best lap per tr
 
 You race, in this order: a ghost you picked from the board, the board's fastest, your own best, or no one. There are no made-up ghosts or entries.
 
-The board lives in the hub in [vending-machine](../vending-machine) (`internal/game`), at `https://prakhar.alwaysdata.net/game`. It checks a replay against the track's length and the car's top speed before keeping it. If the hub is asleep or offline the game carries on with your own ghost.
+The board lives in the hub in [vending-machine](https://github.com/prakhar224pratap/vending-machine) (`internal/game`), at `https://prakhar.alwaysdata.net/game`. It checks a replay against the track's length and the car's top speed before keeping it. If the hub is asleep or offline the game carries on with your own ghost.
 
 ## How it is made
 
