@@ -1,5 +1,5 @@
 // Panels and buttons in the game's arcade style: navy glass, a bright edge, cut corners.
-import { text } from './font.js';
+import { text } from './font.js?v=20261212160203';
 
 export const C = {
   ink: '#f4f1e8',

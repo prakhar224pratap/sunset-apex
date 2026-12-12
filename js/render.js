@@ -1,9 +1,9 @@
 // Draws one frame of the road: sky, two parallax layers, the road segment by segment from
 // near to far, then props and cars from far to near, then the player's car and its smoke.
-import { W, H, SEG_LEN, ROAD_W, CAM_H, CAM_D, PLAYER_Z, DRAW_DIST } from './config.js';
-import { SPRITES, CAR_FRAMES, GHOST_FRAMES, CAR_WW, CAR_W, CAR_H, makeSprites } from './sprites.js';
-import { segmentAt } from './track.js';
-import { text } from './font.js';
+import { W, H, SEG_LEN, ROAD_W, CAM_H, CAM_D, PLAYER_Z, DRAW_DIST } from './config.js?v=20261212160203';
+import { SPRITES, CAR_FRAMES, GHOST_FRAMES, CAR_WW, CAR_W, CAR_H, makeSprites } from './sprites.js?v=20261212160203';
+import { segmentAt } from './track.js?v=20261212160203';
+import { text } from './font.js?v=20261212160203';
 
 export const THEMES = {
   sunset: {
@@ -14,7 +14,7 @@ export const THEMES = {
     fog: '#ffb877',
     ground: ['#e8c07a', '#ddb16a'],
     rumble: ['#d8352a', '#f4f1e8'],
-    road: ['#5c5866', '#57535f'],
+    road: ['#5e5a68', '#504c5a'],
     lane: '#f4f1e8',
     accent: '#ffd23f',
   },
@@ -26,7 +26,7 @@ export const THEMES = {
     fog: '#43206a',
     ground: ['#151a32', '#11152a'],
     rumble: ['#ff3fa4', '#f4f1e8'],
-    road: ['#2b2a3c', '#272637'],
+    road: ['#2e2d40', '#242335'],
     lane: '#7ff6ff',
     accent: '#7ff6ff',
   },
@@ -140,6 +140,8 @@ export class Renderer {
     this.lastZ = null;
     this.particles = [];
     this.time = 0;
+    this.slide = 0; // how far the car's rear steps out in a drift, in pixels
+    this.tilt = 0;
     makeSprites();
   }
 
@@ -210,7 +212,7 @@ export class Renderer {
       seg.clip = maxy;
       if (seg.p1.camera.z <= CAM_D || seg.p2.screen.y >= seg.p1.screen.y || seg.p2.screen.y >= maxy) continue;
       this.segment(seg, n / DRAW_DIST);
-      maxy = seg.p1.screen.y;
+      maxy = seg.p2.screen.y; // the top of what is drawn: farther road must rise above it
       drawn.push(seg);
     }
 
@@ -236,7 +238,15 @@ export class Renderer {
     const bounce = v.speed > 100 ? Math.round(Math.sin(this.time * 31) * (v.offroad ? 1.5 : 0.5)) : 0;
     const frame = Math.max(0, Math.min(4, (v.steer || 0) * (v.drifting ? 2 : 1) + 2));
     const py = H - ph + bounce - 2;
-    ctx.drawImage(CAR_FRAMES[v.car][frame], Math.round(W / 2 - pw / 2), Math.round(py), Math.round(pw), Math.round(ph));
+    // in a drift the rear steps out to the outside of the bend and the body rolls onto it
+    const ease = Math.min(1, dt * 9);
+    this.slide += ((v.drifting ? -(v.steer || 0) * 8 : 0) - this.slide) * ease;
+    this.tilt += ((v.drifting ? -(v.steer || 0) * 0.045 : 0) - this.tilt) * ease;
+    ctx.save();
+    ctx.translate(Math.round(W / 2 + this.slide), Math.round(py + ph));
+    ctx.rotate(this.tilt);
+    ctx.drawImage(CAR_FRAMES[v.car][frame], Math.round(-pw / 2), Math.round(-ph), Math.round(pw), Math.round(ph));
+    ctx.restore();
     this.smoke(v, pw, dt);
   }
 
@@ -250,6 +260,12 @@ export class Renderer {
     poly(ctx, p1.x - p1.w - r1, p1.y, p1.x - p1.w, p1.y, p2.x - p2.w, p2.y, p2.x - p2.w - r2, p2.y, theme.rumble[alt]);
     poly(ctx, p1.x + p1.w + r1, p1.y, p1.x + p1.w, p1.y, p2.x + p2.w, p2.y, p2.x + p2.w + r2, p2.y, theme.rumble[alt]);
     poly(ctx, p1.x - p1.w, p1.y, p1.x + p1.w, p1.y, p2.x + p2.w, p2.y, p2.x - p2.w, p2.y, theme.road[alt]);
+    // a continuous white line just inside each kerb
+    for (const side of [-1, 1]) {
+      const a1 = p1.x + side * p1.w * 0.955, b1 = p1.x + side * p1.w * 0.975;
+      const a2 = p2.x + side * p2.w * 0.955, b2 = p2.x + side * p2.w * 0.975;
+      poly(ctx, a1, p1.y, b1, p1.y, b2, p2.y, a2, p2.y, '#ece8dc');
+    }
     if (seg.index < 3) { // the start line, chequered
       const n = 16;
       for (let i = 0; i < n; i++) {
@@ -326,7 +342,7 @@ export class Renderer {
 
   smoke(v, pw, dt) {
     const { ctx } = this;
-    const wheels = [W / 2 - pw * 0.36, W / 2 + pw * 0.36];
+    const wheels = [W / 2 + this.slide - pw * 0.36, W / 2 + this.slide + pw * 0.36];
     if (v.speed > 1500 && (v.drifting || v.offroad)) {
       for (const wx of wheels) {
         if (Math.random() < 0.7) this.particles.push({ x: wx + (Math.random() - 0.5) * 6, y: H - 6, vx: (Math.random() - 0.5) * 30 - (v.steer || 0) * 25, vy: -8 - Math.random() * 10, life: 0, max: 0.6 + Math.random() * 0.4, kind: v.offroad ? 'dust' : 'smoke' });

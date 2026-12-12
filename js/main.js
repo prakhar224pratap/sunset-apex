@@ -1,17 +1,17 @@
 // Sunset Apex: the game loop and the screens' state machine.
 //   title -> garage -> countdown -> race <-> pause -> finish -> (initials) -> results
-import { W, H, CARS, carById, POINTS, SEG_LEN } from './config.js';
-import { TRACKS, buildTrack, segmentAt } from './track.js';
-import { Race } from './race.js';
-import { ghostAt, ghostTimeAt } from './ghost.js';
-import { Renderer } from './render.js';
-import { drawHud, gearbox } from './hud.js';
-import { Controls } from './input.js';
-import { sound } from './audio.js';
-import * as api from './api.js';
-import { load, store, unlocked, nextUnlock, trackOpen } from './save.js';
-import * as S from './screens.js';
-import { fmt } from './ui.js';
+import { W, H, CARS, carById, POINTS, SEG_LEN, STEP, PLAYER_Z } from './config.js?v=20261212160203';
+import { TRACKS, buildTrack, segmentAt } from './track.js?v=20261212160203';
+import { Race } from './race.js?v=20261212160203';
+import { ghostAt, ghostTimeAt } from './ghost.js?v=20261212160203';
+import { Renderer } from './render.js?v=20261212160203';
+import { drawHud, gearbox } from './hud.js?v=20261212160203';
+import { Controls } from './input.js?v=20261212160203';
+import { sound } from './audio.js?v=20261212160203';
+import * as api from './api.js?v=20261212160203';
+import { load, store, unlocked, nextUnlock, trackOpen } from './save.js?v=20261212160203';
+import * as S from './screens.js?v=20261212160203';
+import { fmt } from './ui.js?v=20261212160203';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -64,8 +64,15 @@ async function loadBoard(id, force = false) {
     g.boards[id] = { ...g.boards[id], status: 'offline', msg: res.error };
     return;
   }
-  g.boards[id] = { status: 'ok', laps: res.laps || [], kept: res.kept, keeps: res.keeps, at: Date.now() };
+  g.boards[id] = { status: 'ok', laps: res.laps || [], fastest: res.fastest || {}, kept: res.kept, keeps: res.keeps, at: Date.now() };
   if (res.laps?.[0]) loadGhost(res.laps[0].id);
+  carGhost(id);
+}
+
+// fetch the board's fastest lap in the car you have picked, to race by default
+function carGhost(id = save.track) {
+  const e = g.boards[id]?.fastest?.[save.car];
+  if (e) loadGhost(e.id);
 }
 
 async function loadGhost(id) {
@@ -79,15 +86,18 @@ async function loadGhost(id) {
 
 const fromBoard = (e) => ({ label: e.initials, samples: e.ghost, ms: e.lap_ms, car: CARS.some((c) => c.id === e.car) ? e.car : 'hatch', id: e.id });
 
-// the ghost you race: one you picked from the board, else the board's fastest, else your
-// own best, else none. Never a made-up one.
+// the ghost you race: one you picked from the board; else the board's fastest lap in the
+// car you drive, so a hatch is not left alone behind a far faster car; else your own best;
+// else the board's fastest in any car; else none. Never a made-up one.
 function pickGhost(id = save.track) {
   const ok = (e) => e && e !== 'loading' && e.track === id;
   if (g.chosen?.track === id && ok(g.ghosts[g.chosen.id])) return fromBoard(g.ghosts[g.chosen.id]);
-  const top = g.boards[id]?.laps?.[0];
-  if (top && ok(g.ghosts[top.id])) return fromBoard(g.ghosts[top.id]);
+  const same = g.boards[id]?.fastest?.[save.car];
+  if (same && ok(g.ghosts[same.id])) return fromBoard(g.ghosts[same.id]);
   const mine = save.best[id];
   if (mine?.ghost) return { label: 'YOU', samples: mine.ghost, ms: mine.ms, car: mine.car };
+  const top = g.boards[id]?.laps?.[0];
+  if (top && ok(g.ghosts[top.id])) return fromBoard(g.ghosts[top.id]);
   return null;
 }
 
@@ -116,7 +126,7 @@ const actions = {
   },
   pickCar(i) {
     g.carIndex = (i + CARS.length) % CARS.length;
-    if (unlocked(save, CARS[g.carIndex])) { save.car = CARS[g.carIndex].id; store(save); }
+    if (unlocked(save, CARS[g.carIndex])) { save.car = CARS[g.carIndex].id; store(save); carGhost(); }
   },
   pickTrack(d) {
     g.trackIndex = (g.trackIndex + d + TRACK_IDS.length) % TRACK_IDS.length;
@@ -134,7 +144,7 @@ const actions = {
     startRace();
   },
   retry() { startRace(); },
-  resume() { to('race'); },
+  resume() { to(g.pausedFrom || 'race'); },
   nextTrack() {
     const next = g.otherTrack();
     if (!next) return;
@@ -186,6 +196,7 @@ function startRace() {
   g.ghost = pickGhost();
   g.countdown = 3;
   g.goT = 0;
+  g.acc = 0;
   g.lastBeep = 4;
   to('countdown');
 }
@@ -219,7 +230,14 @@ function finishRace() {
 
 function addUnlocks(before) {
   const now = CARS.filter((c) => unlocked(save, c));
-  if (now.length > before) g.result.unlocked = now.slice(before).map((c) => c.name);
+  if (now.length > before) g.result.unlocked = [...g.result.unlocked, ...now.slice(before).map((c) => c.name)];
+}
+
+// pause remembers whether the countdown was still running, so resuming does not skip it
+function pause() {
+  if (g.screen !== 'race' && g.screen !== 'countdown') return;
+  g.pausedFrom = g.screen;
+  to('pause');
 }
 
 function afterFinish() {
@@ -282,7 +300,7 @@ function keys(presses) {
         break;
       case 'race':
       case 'countdown':
-        if (k === 'Escape' || k === 'KeyP') to('pause');
+        if (k === 'Escape' || k === 'KeyP') pause();
         break;
       case 'pause':
         if (k === 'Escape' || k === 'KeyP' || k === 'Enter') actions.resume();
@@ -316,16 +334,30 @@ function keys(presses) {
 
 // --- the loop ----------------------------------------------------------------------------
 
+// the ghost waits on the line during the run-up, then laps; once it falls behind your car
+// it is hidden, since it would be drawn under you
 function ghostView() {
   const r = g.race, gh = g.ghost;
   if (!gh || r.finished) return null;
-  const at = ghostAt(gh.samples, r.lapTime);
+  const at = ghostAt(gh.samples, r.started ? r.lapTime : 0);
   if (!at || at.done) return null;
+  if (r.started && at.z < r.z) return null;
   return { z: at.z, x: at.x, steer: at.steer, car: gh.car, label: gh.label };
 }
 
 function raceView(r, ghost) {
-  return { z: r.z, x: r.x, speed: r.speed, steer: r.steer, drifting: r.drifting, offroad: r.offroad, car: r.car.id, ghost };
+  return { z: r.pos, x: r.x, speed: r.speed, steer: r.steer, drifting: r.drifting, offroad: r.offroad, car: r.car.id, ghost };
+}
+
+// physics in fixed steps of 1/60 s, however fast or slow the screen draws
+function advance(r, input, dt) {
+  g.acc = Math.min(g.acc + dt, 0.25);
+  let lap = null;
+  while (g.acc >= STEP) {
+    g.acc -= STEP;
+    lap = r.step(input, STEP) || lap;
+  }
+  return lap;
 }
 
 let last = performance.now();
@@ -367,6 +399,7 @@ function frame(now) {
       renderer.draw(raceView(r, ghostView()), dt);
       hud(r);
       S.drawCountdown(ctx, g);
+      S.drawRunup(ctx);
       sound.engine(1.5 + (controls.held('up') ? 2 : 0), true, false);
       if (g.countdown <= 0) { g.goT = 0.8; sound.beep(1040, 0.3); to('race'); }
       break;
@@ -374,12 +407,13 @@ function frame(now) {
     case 'race': {
       const r = g.race;
       const input = controls.drive();
-      const lap = r.step(input, dt);
+      const lap = advance(r, input, dt);
       if (lap) sound.beep(r.finished ? 1320 : 880, 0.15);
       renderer.draw(raceView(r, ghostView()), dt);
       hud(r, input);
       g.goT -= dt;
       S.drawGo(ctx, g);
+      if (!r.started) S.drawRunup(ctx);
       const { rpm } = gearbox(r.car, r.speed);
       sound.engine(rpm, true, r.drifting);
       if (r.finished) finishRace();
@@ -414,7 +448,7 @@ function frame(now) {
   for (const tap of taps) {
     const hit = [...ui.buttons].reverse().find((b) => tap.x >= b.x && tap.x < b.x + b.w && tap.y >= b.y && tap.y < b.y + b.h);
     if (hit) { hit.action(); break; }
-    if (g.screen === 'race' && controls.touch && tap.y < 52 && Math.abs(tap.x - W / 2) < 16) to('pause');
+    if (g.screen === 'race' && controls.touch && tap.y < 52 && Math.abs(tap.x - W / 2) < 16) pause();
   }
   requestAnimationFrame(frame);
 }
@@ -423,19 +457,19 @@ function hud(r, input) {
   const best = r.best?.ms ?? save.best[r.track.id]?.ms ?? null;
   let gap = null, ghostZ = null;
   if (g.ghost && !r.finished) {
-    const at = ghostAt(g.ghost.samples, r.lapTime);
+    const at = ghostAt(g.ghost.samples, r.started ? r.lapTime : 0);
     if (at && !at.done) ghostZ = at.z;
-    const tg = ghostTimeAt(g.ghost.samples, r.z);
+    const tg = r.started ? ghostTimeAt(g.ghost.samples, r.z) : null;
     if (tg != null && r.z > 400) gap = r.lapTime - tg;
   }
   drawHud(ctx, {
-    lap: r.lap, lapTime: r.lapTime, best, ghost: g.ghost, gap, track: r.track, z: r.z, ghostZ, car: r.car, speed: r.speed,
+    lap: r.lap, lapTime: r.lapTime, best, ghost: g.ghost, gap, track: r.track, z: r.pos, ghostZ, car: r.car, speed: r.speed,
     points: save.points, next: nextUnlock(save), touch: controls.touch, held: input,
   });
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && (g.screen === 'race' || g.screen === 'countdown')) to('pause');
+  if (document.hidden) pause();
 });
 
 // the canvas keeps its 16:9 shape at whatever size fits

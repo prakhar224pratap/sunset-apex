@@ -1,15 +1,22 @@
 // The menus, all drawn on the canvas: title, garage, countdown, pause, initials, results.
 // Each takes the game state and a ui collector for tappable buttons.
-import { W, H, CARS, kmh } from './config.js';
-import { TRACKS } from './track.js';
-import { text, title } from './font.js';
-import { panel, tab, button, bars, C, fmt, num, ordinal } from './ui.js';
-import { CAR_FRAMES } from './sprites.js';
-import { unlocked, nextUnlock, trackOpen } from './save.js';
+import { W, H, CARS, kmh } from './config.js?v=20261212160203';
+import { TRACKS } from './track.js?v=20261212160203';
+import { text, title } from './font.js?v=20261212160203';
+import { panel, tab, button, bars, C, fmt, num, ordinal } from './ui.js?v=20261212160203';
+import { CAR_FRAMES } from './sprites.js?v=20261212160203';
+import { unlocked, nextUnlock, trackOpen } from './save.js?v=20261212160203';
 
 const dim = (ctx, a = 0.55) => { ctx.fillStyle = `rgba(8,10,30,${a})`; ctx.fillRect(0, 0, W, H); };
 const blink = (t, rate = 1.6) => Math.floor(t * rate * 2) % 2 === 0;
 const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + '.' : s);
+
+// the key legend along the bottom, on a dark band so it reads over the road and the car
+function legend(ctx, s) {
+  ctx.fillStyle = 'rgba(8,10,30,0.72)';
+  ctx.fillRect(0, H - 17, W, 15);
+  text(ctx, s, W / 2, H - 13, { color: C.ink, align: 'center' });
+}
 
 export function drawTitle(ctx, g, ui) {
   dim(ctx, 0.25);
@@ -19,8 +26,7 @@ export function drawTitle(ctx, g, ui) {
   text(ctx, 'A TIME TRIAL AGAINST GHOSTS', W / 2, 144, { color: C.cyan, align: 'center' });
   if (blink(g.t)) text(ctx, g.touch ? 'TAP TO START' : 'PRESS ENTER', W / 2, 172, { color: C.ink, scale: 2, align: 'center', shadow: C.shadow });
   if (g.touch && innerHeight > innerWidth) text(ctx, 'TURN YOUR PHONE SIDEWAYS FOR A BIGGER ROAD', W / 2, 196, { color: C.gold, align: 'center', shadow: C.shadow });
-  text(ctx, g.touch ? 'HOLD A SIDE TO STEER. IT ACCELERATES ITSELF.' : 'ARROWS DRIVE    SPACE DRIFTS    M SOUND    ESC PAUSES',
-    W / 2, H - 16, { color: C.ink, align: 'center', shadow: C.shadow });
+  legend(ctx, g.touch ? 'LEFT SIDE STEERS. BRAKE AND DRIFT ON THE RIGHT.' : 'ARROWS DRIVE    SPACE DRIFTS    M SOUND    ESC PAUSES');
   ui.buttons.push({ x: 0, y: 0, w: W, h: H, action: g.actions.toGarage });
 }
 
@@ -93,8 +99,7 @@ export function drawGarage(ctx, g, ui) {
   const can = open && topen;
   button(ctx, ui, sx, 204, 130, 30, can ? 'RACE!' : 'LOCKED', { color: 'gold', scale: 2, action: g.actions.race, disabled: !can, sub: null });
 
-  text(ctx, g.touch ? 'TAP A CAR, THEN RACE' : 'UP DOWN CAR    LEFT RIGHT TRACK    ENTER RACE    I INITIALS',
-    W / 2, H - 12, { color: C.ink, align: 'center', shadow: C.shadow });
+  legend(ctx, g.touch ? 'TAP A CAR, THEN RACE' : 'UP DOWN CAR    LEFT RIGHT TRACK    ENTER RACE    I INITIALS');
   soundTag(ctx, g, ui, 148, 4);
 }
 
@@ -115,6 +120,11 @@ export function drawGo(ctx, g) {
   if (g.goT > 0) title(ctx, 'GO!', W / 2, 70, 7, { colors: ['#e9fff0', '#8fef6a', '#2fae5a', '#1f7d3e'] });
 }
 
+export function drawRunup(ctx) {
+  panel(ctx, W / 2 - 124, 150, 248, 16, { cut: 3 });
+  text(ctx, 'ROLLING START: CLOCK STARTS AT THE LINE', W / 2, 155, { color: C.cyan, align: 'center' });
+}
+
 export function drawFinish(ctx) {
   title(ctx, 'FINISH', W / 2, 80, 6);
 }
@@ -126,7 +136,7 @@ export function drawPause(ctx, g, ui) {
   button(ctx, ui, W / 2 - 60, 100, 120, 26, 'RESUME', { color: 'green', action: g.actions.resume });
   button(ctx, ui, W / 2 - 60, 134, 120, 26, 'RESTART', { color: 'red', action: g.actions.retry });
   button(ctx, ui, W / 2 - 60, 168, 120, 26, 'GARAGE', { color: 'blue', action: g.actions.toGarage });
-  text(ctx, 'ESC RESUME    R RESTART    G GARAGE', W / 2, H - 14, { align: 'center', shadow: C.shadow });
+  legend(ctx, 'ESC RESUME    R RESTART    G GARAGE');
 }
 
 export function drawInitials(ctx, g, ui) {
@@ -155,7 +165,7 @@ export function drawInitials(ctx, g, ui) {
   button(ctx, ui, W / 2 + 4, 176, 100, 26, s.mode === 'edit' ? 'CANCEL' : 'SKIP', { color: 'dark', action: g.actions.skipInitials });
   text(ctx, 'THE BOARD KEEPS THESE LETTERS, YOUR CAR,', W / 2, 212, { color: C.dim, align: 'center' });
   text(ctx, 'THE TIME AND THE LAP PATH. NOTHING ELSE.', W / 2, 222, { color: C.dim, align: 'center' });
-  text(ctx, g.touch ? 'TAP THE ARROWS' : 'TYPE A TO Z    ENTER SENDS    ESC SKIPS', W / 2, H - 14, { align: 'center', shadow: C.shadow });
+  legend(ctx, g.touch ? 'TAP THE ARROWS' : 'TYPE A TO Z    ENTER SENDS    ESC SKIPS');
 }
 
 export function drawResults(ctx, g, ui) {
@@ -181,7 +191,7 @@ export function drawResults(ctx, g, ui) {
   y += 16;
   const row = (k, v, color = C.ink) => { text(ctx, k, lx + 10, y, { color: C.dim }); text(ctx, v, lx + lw - 10, y, { color, align: 'right' }); y += 11; };
   row('LAPS', r.laps.map((l) => fmt(l.ms).slice(3)).join('  '));
-  if (r.ghost) row(`VS GHOST ${r.ghost.label}`, `${r.ghostGap < 0 ? '-' : '+'}${Math.abs(r.ghostGap / 1000).toFixed(2)}S`, r.ghostGap < 0 ? C.green : C.red);
+  if (r.ghost) row(`VS GHOST ${r.ghost.label}`, `${r.ghostGap < 0 ? '-' : r.ghostGap > 0 ? '+' : ''}${Math.abs(r.ghostGap / 1000).toFixed(2)}S`, r.ghostGap < 0 ? C.green : r.ghostGap > 0 ? C.red : C.ink);
   row('PREVIOUS BEST', fmt(r.prevBest));
   row('GLOBAL BOARD', boardLine(r), r.board.status === 'kept' ? C.gold : C.ink);
   y += 3;
@@ -230,7 +240,7 @@ export function drawResults(ctx, g, ui) {
   button(ctx, ui, bx + bw + gap, 212, bw, 28, 'GARAGE', { color: 'blue', scale: 2, action: g.actions.toGarage });
   const other = g.otherTrack();
   button(ctx, ui, bx + (bw + gap) * 2, 212, bw, 28, 'NEXT TRACK', { color: 'green', scale: 2, action: g.actions.nextTrack, disabled: !other });
-  text(ctx, g.touch ? 'TAP RACE TO CHASE A GHOST' : 'ENTER GARAGE    R RETRY    N NEXT TRACK    1-6 RACE A GHOST', W / 2, H - 14, { align: 'center', shadow: C.shadow });
+  legend(ctx, g.touch ? 'TAP RACE TO CHASE A GHOST' : 'ENTER GARAGE    R RETRY    N NEXT TRACK    1-6 RACE A GHOST');
 }
 
 function boardLine(r) {

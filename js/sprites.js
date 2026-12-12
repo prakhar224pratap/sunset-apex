@@ -1,8 +1,8 @@
 // Every picture in the game, drawn in code at start-up: four original cars seen from
 // behind (five steering frames each, plus a cyan ghost of each) and the roadside props.
 // No image files, no badges, no one else's car.
-import { CARS, W, CAM_H } from './config.js';
-import { text } from './font.js';
+import { CARS, W, CAM_H } from './config.js?v=20261212160203';
+import { text } from './font.js?v=20261212160203';
 
 const canvas = (w, h) => {
   const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
@@ -36,7 +36,7 @@ function drawCar(car, s) {
   const R = (x, y, w, h, col) => { if (w > 0 && h > 0) { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); } };
   // mirrored about the centre, shifted by dx
   const M = (x, y, w, h, col, dx = 0) => { R(cx - x - w + dx, y, w, h, col); R(cx + x + dx, y, w, h, col); };
-  const flank = Math.abs(s) * 3; // pixels of side panel showing
+  const flank = Math.abs(s) * 4; // pixels of side panel showing
   const side = Math.sign(s);
   const shift = -s; // the rear face slides away from the flank
   const bodyL = cx - sh.body + shift, bodyR = cx + sh.body + shift;
@@ -65,8 +65,14 @@ function drawCar(car, s) {
   R(bodyL, 31, sh.body * 2, 3, mid);
   R(bodyL + 1, sh.deck + 2, 1, 29 - sh.deck, mid);
   R(bodyR - 2, sh.deck + 2, 1, 29 - sh.deck, mid);
-  // bumper and diffuser
+  // rounded shoulders, so the body is not a plain box
+  g.clearRect(bodyL, sh.deck, 2, 1);
+  g.clearRect(bodyL, sh.deck + 1, 1, 1);
+  g.clearRect(bodyR - 2, sh.deck, 2, 1);
+  g.clearRect(bodyR - 1, sh.deck + 1, 1, 1);
+  // bumper and diffuser, with a shadow line under them
   R(bodyL + 2, 34, sh.body * 2 - 4, 4, DARK);
+  R(bodyL + 4, 38, sh.body * 2 - 8, 1, '#0b0a12');
   if (car.id === 'aero' || car.id === 'gt') for (let i = -3; i <= 3; i++) R(cx + i * 6 + shift, 35, 1, 3, '#2e2b3a');
   // exhausts
   if (car.id === 'hatch') R(cx + 14 + shift, 36, 4, 2, CHROME);
@@ -86,7 +92,7 @@ function drawCar(car, s) {
   if (sh.stripe) { R(cx - 4 + shift, sh.deck, 3, 33 - sh.deck, '#f4f1e8'); R(cx + 1 + shift, sh.deck, 3, 33 - sh.deck, '#f4f1e8'); }
 
   // cabin: a trapezoid of glass under a roof, leaning with the steering
-  const cabDx = s * 1.5 + shift;
+  const cabDx = s * 2.5 + shift;
   for (let y = sh.roof + 2; y < sh.deck; y++) {
     const t = (y - sh.roof - 2) / Math.max(1, sh.deck - sh.roof - 3);
     const half = sh.cabHi + (sh.cabLo - sh.cabHi) * t;

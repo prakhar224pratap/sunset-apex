@@ -1,8 +1,8 @@
 // The race HUD: laps and times, the gap to the ghost, a minimap, the rev dial and points.
-import { W, H, LAPS, kmh } from './config.js';
-import { text } from './font.js';
-import { panel, C, fmt, num } from './ui.js';
-import { TOUCH } from './input.js';
+import { W, H, LAPS, kmh } from './config.js?v=20261212160203';
+import { text } from './font.js?v=20261212160203';
+import { panel, C, fmt, num } from './ui.js?v=20261212160203';
+import { TOUCH } from './input.js?v=20261212160203';
 
 // six gears for every car; revs climb through each
 export function gearbox(car, speed) {
@@ -38,8 +38,8 @@ export function drawHud(ctx, h) {
   // top-right: the track from above
   minimap(ctx, h, W - 84, 4, 80, 58);
 
-  // bottom-left: rev dial, speed and gear
-  dial(ctx, h, 6, H - 66);
+  // rev dial, speed and gear: bottom-left, or under the lap panel when the left thumb is there
+  if (h.touch) dial(ctx, h, 4, 50); else dial(ctx, h, 6, H - 66);
 
   // bottom-right: points, unless the touch buttons are there
   if (!h.touch) {
@@ -82,6 +82,14 @@ function dial(ctx, h, x, y) {
   ctx.beginPath();
   ctx.arc(cx, cy, r + 2, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = '#5a6890'; // a bezel, so the dial stands off the panel
+  ctx.stroke();
+  ctx.strokeStyle = C.red; // the red line, 7 to 8
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, ang(7), ang(8));
+  ctx.stroke();
+  ctx.lineWidth = 1;
   for (let v = 0; v <= 8; v++) {
     const a = ang(v);
     const red = v >= 7;
@@ -121,6 +129,15 @@ function touchButtons(ctx, h) {
   };
   btn(TOUCH.brake, 'BRAKE', held.down);
   btn(TOUCH.drift, 'DRIFT', held.drift);
+  // the steering pad: one cue in each quarter the left thumb uses
+  const pad = (r, label, on) => {
+    ctx.globalAlpha = on ? 0.8 : 0.35;
+    panel(ctx, r.x + r.w / 2 - 26, H - 64, 52, 56, { cut: 6 });
+    ctx.globalAlpha = 1;
+    text(ctx, label, r.x + r.w / 2, H - 42, { color: on ? C.gold : C.ink, scale: 2, align: 'center' });
+  };
+  pad(TOUCH.left, '<', held.left);
+  pad(TOUCH.right, '>', held.right);
   ctx.globalAlpha = 0.5;
   panel(ctx, TOUCH.pause.x, TOUCH.pause.y, TOUCH.pause.w, TOUCH.pause.h, { cut: 3 });
   ctx.globalAlpha = 1;

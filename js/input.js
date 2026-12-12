@@ -1,5 +1,5 @@
 // Keyboard, mouse and touch, read in the game's own 480x270 pixels.
-import { W, H } from './config.js';
+import { W, H } from './config.js?v=20261212160203';
 
 const DRIVE = {
   up: ['ArrowUp', 'KeyW'],
@@ -10,10 +10,13 @@ const DRIVE = {
 };
 const OURS = new Set([...Object.values(DRIVE).flat(), 'Enter', 'Escape', 'Backspace', 'Tab']);
 
-// where the touch buttons sit during a race
+// where the touch controls sit during a race: the left thumb steers (left quarter of the
+// screen turns left, the next quarter right), the right thumb brakes and drifts
 export const TOUCH = {
-  drift: { x: W - 56, y: H - 58, w: 48, h: 48 },
-  brake: { x: W - 110, y: H - 58, w: 48, h: 48 },
+  left: { x: 0, y: 0, w: W / 4, h: H },
+  right: { x: W / 4, y: 0, w: W / 4, h: H },
+  drift: { x: W - 62, y: H - 64, w: 56, h: 56 },
+  brake: { x: W - 124, y: H - 64, w: 56, h: 56 },
   pause: { x: W / 2 - 12, y: 30, w: 24, h: 18 },
 };
 const inside = (p, r) => p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h;
@@ -70,8 +73,8 @@ export class Controls {
         if (inside(p, TOUCH.drift)) d.drift = true;
         else if (inside(p, TOUCH.brake)) brake = true;
         else if (inside(p, TOUCH.pause)) continue;
-        else if (p.x < W / 2) d.left = true;
-        else d.right = true;
+        else if (inside(p, TOUCH.left)) d.left = true;
+        else if (inside(p, TOUCH.right)) d.right = true;
       }
       d.down = d.down || brake;
       d.up = d.up || !brake; // touch accelerates by itself

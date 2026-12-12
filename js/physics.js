@@ -1,5 +1,5 @@
 // One step of driving. Pure: the same inputs always give the same car, so it can be tested.
-import { CENTRIFUGAL } from './config.js';
+import { CENTRIFUGAL, DRIFT_CAP } from './config.js?v=20261212160203';
 
 // input: { up, down, left, right, drift } as booleans
 export function drive(car, state, input, curve, dt) {
@@ -19,7 +19,9 @@ export function drive(car, state, input, curve, dt) {
 
   const offroad = Math.abs(x) > 1;
   if (offroad && speed > car.top / 4) speed -= (car.top / 2) * dt;
-  if (drifting) speed -= car.top * 0.06 * dt; // tyres scrub a little speed
+  // a drift costs speed: above the drift cap the tyres scrub it away, throttle or not
+  const cap = drifting ? car.top * DRIFT_CAP : car.top;
+  if (speed > cap) speed = Math.max(cap, speed - (input.up ? car.accel * dt : 0) - car.top * 0.5 * dt);
 
   x = Math.max(-2.2, Math.min(2.2, x));
   speed = Math.max(0, Math.min(car.top, speed));
