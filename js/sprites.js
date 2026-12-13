@@ -1,8 +1,8 @@
 // Every picture in the game, drawn in code at start-up: four original cars seen from
 // behind (five steering frames each, plus a cyan ghost of each) and the roadside props.
 // No image files, no badges, no one else's car.
-import { CARS, W, CAM_H } from './config.js?v=20261213191226';
-import { text } from './font.js?v=20261213191226';
+import { CARS, W, CAM_H } from './config.js?v=20261213191856';
+import { text } from './font.js?v=20261213191856';
 
 const canvas = (w, h) => {
   const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });

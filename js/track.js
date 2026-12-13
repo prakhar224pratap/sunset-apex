@@ -1,6 +1,6 @@
 // Tracks: a loop of road segments, each with a curve and a height. Built the same way
 // every time, so a ghost recorded today still fits the road tomorrow.
-import { SEG_LEN } from './config.js?v=20261213191226';
+import { SEG_LEN } from './config.js?v=20261213191856';
 
 const ease = (a, b, t) => a + (b - a) * ((-Math.cos(t * Math.PI) / 2) + 0.5);
 

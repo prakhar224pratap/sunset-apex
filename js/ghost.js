@@ -1,5 +1,5 @@
 // Ghosts: a lap recorded as [z, x, steer] ten times a second, exactly on the tenth.
-import { SAMPLE_HZ } from './config.js?v=20261213191226';
+import { SAMPLE_HZ } from './config.js?v=20261213191856';
 
 const STEP = 1 / SAMPLE_HZ;
 

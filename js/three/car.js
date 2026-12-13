@@ -38,12 +38,13 @@ export function kenneyCar(model, { ghost = false } = {}) {
     if (o.name.startsWith('wheel-')) wheels[o.name] = o;
     if (o.isMesh) {
       o.castShadow = true;
-      // keep Kenney's palette but give it a clear coat, so the paint catches the sky
+      // keep Kenney's palette but give it a satin clear coat: it catches the sky, but a low
+      // sun on a glossier roof made a blinding spot
       const m = o.material;
       o.material = ghost
         ? new THREE.MeshBasicMaterial({ map: m.map, color: 0xbfe8ff, transparent: true, opacity: 0.38, depthWrite: false })
         : new THREE.MeshPhysicalMaterial({
-          map: m.map, color: m.color, metalness: 0.25, roughness: 0.42, clearcoat: 0.8, clearcoatRoughness: 0.12,
+          map: m.map, color: m.color, metalness: 0.25, roughness: 0.5, clearcoat: 0.8, clearcoatRoughness: 0.35,
         });
       o.castShadow = !ghost;
     }

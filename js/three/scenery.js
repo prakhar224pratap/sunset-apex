@@ -4,8 +4,8 @@
 // theme (THEME3D), so each track keeps the look of its 2D self.
 import * as THREE from '../../vendor/three.min.js';
 import { mergeGeometries, Water } from '../../vendor/three.min.js';
-import { SEG_LEN } from '../config.js?v=20261213191226';
-import { UNIT, HALF_W, placeOn, bounds, nearestRoad } from './world.js?v=20261213191226';
+import { SEG_LEN } from '../config.js?v=20261213191856';
+import { UNIT, HALF_W, placeOn, bounds, nearestRoad } from './world.js?v=20261213191856';
 
 export const THEME3D = {
   sunset: {

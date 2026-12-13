@@ -1,5 +1,5 @@
 // Keyboard, mouse and touch, read in the game's own 480x270 pixels.
-import { W, H } from './config.js?v=20261213191226';
+import { W, H } from './config.js?v=20261213191856';
 
 const DRIVE = {
   up: ['ArrowUp', 'KeyW'],

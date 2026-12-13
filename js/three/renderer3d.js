@@ -3,17 +3,17 @@
 // under the game's own canvas; that canvas is cleared each frame and carries only the HUD.
 import * as THREE from '../../vendor/three.min.js';
 import { Sky, EffectComposer, RenderPass, UnrealBloomPass, OutputPass } from '../../vendor/three.min.js';
-import { W, H, SEG_LEN, STEP } from '../config.js?v=20261213191226';
-import { UNIT, centerline, placeOn, bounds } from './world.js?v=20261213191226';
+import { W, H, SEG_LEN, STEP } from '../config.js?v=20261213191856';
+import { UNIT, centerline, placeOn, bounds } from './world.js?v=20261213191856';
 import {
   THEME3D, buildRoad, buildLand, buildSea, buildRidges, buildPalms, buildSigns, buildAfterglow,
   buildStars, buildCity, buildLamps,
-} from './scenery.js?v=20261213191226';
-import { kenneyCar, KENNEY_CARS } from './car.js?v=20261213191226';
-import { loadModel, loadSkyLight } from './assets.js?v=20261213191226';
-import { buildDressing, walls, DRESSING_MODELS } from './dressing.js?v=20261213191226';
-import { buildSkids } from './skids.js?v=20261213191226';
-import { makeSprites } from '../sprites.js?v=20261213191226';
+} from './scenery.js?v=20261213191856';
+import { kenneyCar, KENNEY_CARS } from './car.js?v=20261213191856';
+import { loadModel, loadSkyLight } from './assets.js?v=20261213191856';
+import { buildDressing, walls, DRESSING_MODELS } from './dressing.js?v=20261213191856';
+import { buildSkids } from './skids.js?v=20261213191856';
+import { makeSprites } from '../sprites.js?v=20261213191856';
 
 // glow per theme: [strength, radius, threshold]. At sunset only the sun's disc blooms, in a
 // tight halo: a wide one spread the sky's glare over the whole screen. At night every lamp,
@@ -26,6 +26,26 @@ const LEVELS = {
   high: { dpr: 1.5, shadow: 2048, water: true, samples: 4 },
   low: { dpr: 1, shadow: 1024, water: false, samples: 2 },
 };
+
+// The sky model makes the haze round a low sun many times brighter than anything else, over
+// a wide patch: driving straight at it turned the screen white. This rolls that glow off
+// smoothly above a knee, so it still reads as the brightest part of the sky; the sun's own
+// disc is left as it is, so it still blooms.
+function capGlow(sky) {
+  const u = sky.material.uniforms;
+  u.glowKnee = { value: 0.35 };
+  u.glowRange = { value: 0.5 };
+  sky.material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader
+      .replace('uniform float showSunDisc;', 'uniform float showSunDisc;\nuniform float glowKnee;\nuniform float glowRange;')
+      .replace('gl_FragColor = vec4( texColor, 1.0 );', `
+        vec3 glow = max( texColor - sundiscColor, vec3( 0.0 ) );
+        float lum = dot( glow, vec3( 0.2126, 0.7152, 0.0722 ) );
+        if ( lum > glowKnee ) glow *= ( glowKnee + ( lum - glowKnee ) / ( 1.0 + ( lum - glowKnee ) / glowRange ) ) / lum;
+        gl_FragColor = vec4( glow + sundiscColor, 1.0 );`);
+  };
+  sky.material.needsUpdate = true;
+}
 
 export class Renderer3D {
   // ctx: the game's 2D context; it is laid over the 3D canvas. onProgress(0..1) while loading.
@@ -190,6 +210,7 @@ export class Renderer3D {
       u.mieDirectionalG.value = 0.9;
       u.sunPosition.value.copy(sunDir);
       if (u.cloudCoverage) { u.cloudCoverage.value = 0.32; u.cloudDensity.value = 0.5; u.cloudElevation.value = 0.45; }
+      capGlow(sky);
       group.add(sky);
     } else {
       group.add(buildStars());

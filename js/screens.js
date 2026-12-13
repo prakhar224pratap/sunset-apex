@@ -1,11 +1,11 @@
 // The menus, all drawn on the canvas: title, garage, countdown, pause, initials, results.
 // Each takes the game state and a ui collector for tappable buttons.
-import { W, H, CARS, kmh } from './config.js?v=20261213191226';
-import { TRACKS } from './track.js?v=20261213191226';
-import { text, title } from './font.js?v=20261213191226';
-import { panel, tab, button, bars, C, fmt, num, ordinal } from './ui.js?v=20261213191226';
-import { CAR_FRAMES } from './sprites.js?v=20261213191226';
-import { unlocked, nextUnlock, trackOpen } from './save.js?v=20261213191226';
+import { W, H, CARS, kmh } from './config.js?v=20261213191856';
+import { TRACKS } from './track.js?v=20261213191856';
+import { text, title } from './font.js?v=20261213191856';
+import { panel, tab, button, bars, C, fmt, num, ordinal } from './ui.js?v=20261213191856';
+import { CAR_FRAMES } from './sprites.js?v=20261213191856';
+import { unlocked, nextUnlock, trackOpen } from './save.js?v=20261213191856';
 
 const dim = (ctx, a = 0.55) => { ctx.fillStyle = `rgba(8,10,30,${a})`; ctx.fillRect(0, 0, W, H); };
 const blink = (t, rate = 1.6) => Math.floor(t * rate * 2) % 2 === 0;

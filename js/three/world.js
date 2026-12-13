@@ -2,7 +2,7 @@
 // pseudo-3D track (sim/), so laps, ghosts and the leaderboard stay exactly as they are;
 // this file only says where a point of that track sits in the world.
 import * as THREE from '../../vendor/three.min.js';
-import { SEG_LEN, ROAD_W } from '../config.js?v=20261213191226';
+import { SEG_LEN, ROAD_W } from '../config.js?v=20261213191856';
 
 // 158 road units to a metre makes the speed dial honest: the aero's 14000 u/s is 320 km/h
 export const UNIT = 1 / 157.5;

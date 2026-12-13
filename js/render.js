@@ -1,9 +1,9 @@
 // Draws one frame of the road: sky, two parallax layers, the road segment by segment from
 // near to far, then props and cars from far to near, then the player's car and its smoke.
-import { W, H, SEG_LEN, ROAD_W, CAM_H, CAM_D, PLAYER_Z, DRAW_DIST } from './config.js?v=20261213191226';
-import { SPRITES, CAR_FRAMES, GHOST_FRAMES, CAR_WW, CAR_W, CAR_H, makeSprites } from './sprites.js?v=20261213191226';
-import { segmentAt } from './track.js?v=20261213191226';
-import { text } from './font.js?v=20261213191226';
+import { W, H, SEG_LEN, ROAD_W, CAM_H, CAM_D, PLAYER_Z, DRAW_DIST } from './config.js?v=20261213191856';
+import { SPRITES, CAR_FRAMES, GHOST_FRAMES, CAR_WW, CAR_W, CAR_H, makeSprites } from './sprites.js?v=20261213191856';
+import { segmentAt } from './track.js?v=20261213191856';
+import { text } from './font.js?v=20261213191856';
 
 export const THEMES = {
   sunset: {
