@@ -1,18 +1,18 @@
 // Sunset Apex: the game loop and the screens' state machine.
 //   title -> garage -> countdown -> race <-> pause -> finish -> (initials) -> results
-import { W, H, CARS, carById, POINTS, SEG_LEN, STEP, PLAYER_Z } from './config.js?v=20261213190235';
-import { TRACKS, buildTrack, segmentAt } from './track.js?v=20261213190235';
-import { Race } from './race.js?v=20261213190235';
-import { ghostAt, ghostTimeAt } from './ghost.js?v=20261213190235';
-import { Renderer } from './render.js?v=20261213190235';
-import { drawHud, gearbox } from './hud.js?v=20261213190235';
-import { Controls } from './input.js?v=20261213190235';
-import { sound } from './audio.js?v=20261213190235';
-import * as api from './api.js?v=20261213190235';
-import { load, store, unlocked, nextUnlock, trackOpen } from './save.js?v=20261213190235';
-import * as S from './screens.js?v=20261213190235';
-import { fmt } from './ui.js?v=20261213190235';
-import { text, title } from './font.js?v=20261213190235';
+import { W, H, CARS, carById, POINTS, SEG_LEN, STEP, PLAYER_Z } from './config.js?v=20261213191226';
+import { TRACKS, buildTrack, segmentAt } from './track.js?v=20261213191226';
+import { Race } from './race.js?v=20261213191226';
+import { ghostAt, ghostTimeAt } from './ghost.js?v=20261213191226';
+import { Renderer } from './render.js?v=20261213191226';
+import { drawHud, gearbox } from './hud.js?v=20261213191226';
+import { Controls } from './input.js?v=20261213191226';
+import { sound } from './audio.js?v=20261213191226';
+import * as api from './api.js?v=20261213191226';
+import { load, store, unlocked, nextUnlock, trackOpen } from './save.js?v=20261213191226';
+import * as S from './screens.js?v=20261213191226';
+import { fmt } from './ui.js?v=20261213191226';
+import { text, title } from './font.js?v=20261213191226';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -34,7 +34,7 @@ async function make3d() {
   };
   loading(0);
   try {
-    const { Renderer3D } = await import('./three/renderer3d.js?v=20261213190235');
+    const { Renderer3D } = await import('./three/renderer3d.js?v=20261213191226');
     return await Renderer3D.create(ctx, { onProgress: loading });
   } catch (err) {
     console.error('3D renderer failed, using 2D:', err);

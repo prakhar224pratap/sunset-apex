@@ -1,7 +1,7 @@
 // What this browser remembers: points, the best lap (with its ghost) per track, which
 // tracks were finished, initials and the sound setting. Only in localStorage; nothing of
 // it leaves the browser except a lap you choose to put on the board.
-import { CARS } from './config.js?v=20261213190235';
+import { CARS } from './config.js?v=20261213191226';
 
 const KEY = 'sunset-apex:v1';
 

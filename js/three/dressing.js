@@ -1,9 +1,9 @@
 // Kenney Racing Kit pieces (CC0) placed along the lap: grandstands by the start straight,
 // barriers on the outside of the sharp bends, cones at the apexes.
 import * as THREE from '../../vendor/three.min.js';
-import { SEG_LEN } from '../config.js?v=20261213190235';
-import { placeOn } from './world.js?v=20261213190235';
-import { loadModel, instances } from './assets.js?v=20261213190235';
+import { SEG_LEN } from '../config.js?v=20261213191226';
+import { placeOn } from './world.js?v=20261213191226';
+import { loadModel, instances } from './assets.js?v=20261213191226';
 
 const Y = new THREE.Vector3(0, 1, 0);
 

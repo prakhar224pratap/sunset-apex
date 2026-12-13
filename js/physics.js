@@ -1,5 +1,5 @@
 // One step of driving. Pure: the same inputs always give the same car, so it can be tested.
-import { CENTRIFUGAL, DRIFT_CAP } from './config.js?v=20261213190235';
+import { CENTRIFUGAL, DRIFT_CAP } from './config.js?v=20261213191226';
 
 // input: { up, down, left, right, drift } as booleans
 export function drive(car, state, input, curve, dt) {

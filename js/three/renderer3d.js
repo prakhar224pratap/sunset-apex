@@ -3,21 +3,22 @@
 // under the game's own canvas; that canvas is cleared each frame and carries only the HUD.
 import * as THREE from '../../vendor/three.min.js';
 import { Sky, EffectComposer, RenderPass, UnrealBloomPass, OutputPass } from '../../vendor/three.min.js';
-import { W, H, SEG_LEN, STEP } from '../config.js?v=20261213190235';
-import { UNIT, centerline, placeOn, bounds } from './world.js?v=20261213190235';
+import { W, H, SEG_LEN, STEP } from '../config.js?v=20261213191226';
+import { UNIT, centerline, placeOn, bounds } from './world.js?v=20261213191226';
 import {
   THEME3D, buildRoad, buildLand, buildSea, buildRidges, buildPalms, buildSigns, buildAfterglow,
   buildStars, buildCity, buildLamps,
-} from './scenery.js?v=20261213190235';
-import { kenneyCar, KENNEY_CARS } from './car.js?v=20261213190235';
-import { loadModel, loadSkyLight } from './assets.js?v=20261213190235';
-import { buildDressing, walls, DRESSING_MODELS } from './dressing.js?v=20261213190235';
-import { buildSkids } from './skids.js?v=20261213190235';
-import { makeSprites } from '../sprites.js?v=20261213190235';
+} from './scenery.js?v=20261213191226';
+import { kenneyCar, KENNEY_CARS } from './car.js?v=20261213191226';
+import { loadModel, loadSkyLight } from './assets.js?v=20261213191226';
+import { buildDressing, walls, DRESSING_MODELS } from './dressing.js?v=20261213191226';
+import { buildSkids } from './skids.js?v=20261213191226';
+import { makeSprites } from '../sprites.js?v=20261213191226';
 
-// glow per theme: [strength, radius, threshold]. At sunset only the sun blooms; at night
-// every lamp, tube and window does.
-const BLOOM = { sunset: [0.32, 0.4, 9], neon: [0.85, 0.55, 1.1] };
+// glow per theme: [strength, radius, threshold]. At sunset only the sun's disc blooms, in a
+// tight halo: a wide one spread the sky's glare over the whole screen. At night every lamp,
+// tube and window does, a little wider.
+const BLOOM = { sunset: [0.2, 0.1, 14], neon: [0.8, 0.35, 1.1] };
 
 // Two levels. Phones start low; a computer starts high and drops to low by itself if it
 // cannot hold 45 frames a second. ?q=low or ?q=high fixes it.
@@ -98,7 +99,7 @@ export class Renderer3D {
     this.gat = {};
     this.camDir = new THREE.Vector3();
     this.camLook = new THREE.Vector3();
-    this.camY = 0;
+    this.roadUp = new THREE.Vector3();
     this.camReady = false;
     this.shake = 0;
     this.scraping = false;
@@ -326,18 +327,20 @@ export class Renderer3D {
     if (dt > 0) this.watch(dt);
   }
 
-  // The camera rides a fixed distance behind the car; only its heading and height are eased,
-  // so it never falls behind at speed but still swings wide through a bend.
+  // The camera rides a fixed distance behind the car along the road's own slope, so it tilts
+  // up for a climb and down for a descent the way a chase camera on a real car does; the
+  // road ahead stays in the same place on screen. Only its direction is eased, so it never
+  // falls behind at speed but still swings wide through a bend and over a crest.
   placeCamera(at, pct, dt, garage) {
     const cam = this.camera;
-    const flat = at.dir.clone().setY(0).normalize();
-    if (!this.camReady) { this.camDir.copy(flat); this.camY = at.pos.y; }
-    const k = this.camReady ? 1 - Math.exp(-dt * 5) : 1;
-    this.camDir.lerp(flat, k).normalize();
-    this.camY += (at.pos.y - this.camY) * (this.camReady ? 1 - Math.exp(-dt * 6) : 1);
+    if (!this.camReady) this.camDir.copy(at.dir);
+    this.camDir.lerp(at.dir, this.camReady ? 1 - Math.exp(-dt * 6) : 1).normalize();
     const dist = garage ? 9 : 6.4 + pct * 1.1;
-    cam.position.copy(at.pos).addScaledVector(this.camDir, -dist).setY(this.camY + (garage ? 3 : 2.2 + pct * 0.2));
-    const look = at.pos.clone().addScaledVector(at.dir, 5).setY(at.pos.y + 1);
+    const height = garage ? 3 : 2.2 + pct * 0.2;
+    // "up" is the road's own up, square to its slope, so a hill is framed like the flat
+    const roadUp = this.roadUp.crossVectors(at.side, this.camDir).normalize();
+    cam.position.copy(at.pos).addScaledVector(this.camDir, -dist).addScaledVector(roadUp, height);
+    const look = at.pos.clone().addScaledVector(this.camDir, 6).addScaledVector(roadUp, 1);
     this.camLook.lerp(look, this.camReady ? 1 - Math.exp(-dt * 14) : 1);
     this.camReady = true;
     cam.lookAt(this.camLook);
