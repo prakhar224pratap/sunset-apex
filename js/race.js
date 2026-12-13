@@ -3,10 +3,10 @@
 //
 // The start is rolling: the car begins RUNUP units before the line and the clock starts as
 // it crosses, so every lap is a flying lap and compares fairly with any ghost.
-import { LAPS, RUNUP } from './config.js?v=20261212160203';
-import { segmentAt } from './track.js?v=20261212160203';
-import { drive } from './physics.js?v=20261212160203';
-import { Recorder } from './ghost.js?v=20261212160203';
+import { LAPS, RUNUP } from './config.js?v=20261213190235';
+import { segmentAt } from './track.js?v=20261213190235';
+import { drive } from './physics.js?v=20261213190235';
+import { Recorder } from './ghost.js?v=20261213190235';
 
 const IDLE = { up: false, down: false, left: false, right: false, drift: false };
 

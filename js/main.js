@@ -1,22 +1,48 @@
 // Sunset Apex: the game loop and the screens' state machine.
 //   title -> garage -> countdown -> race <-> pause -> finish -> (initials) -> results
-import { W, H, CARS, carById, POINTS, SEG_LEN, STEP, PLAYER_Z } from './config.js?v=20261212160203';
-import { TRACKS, buildTrack, segmentAt } from './track.js?v=20261212160203';
-import { Race } from './race.js?v=20261212160203';
-import { ghostAt, ghostTimeAt } from './ghost.js?v=20261212160203';
-import { Renderer } from './render.js?v=20261212160203';
-import { drawHud, gearbox } from './hud.js?v=20261212160203';
-import { Controls } from './input.js?v=20261212160203';
-import { sound } from './audio.js?v=20261212160203';
-import * as api from './api.js?v=20261212160203';
-import { load, store, unlocked, nextUnlock, trackOpen } from './save.js?v=20261212160203';
-import * as S from './screens.js?v=20261212160203';
-import { fmt } from './ui.js?v=20261212160203';
+import { W, H, CARS, carById, POINTS, SEG_LEN, STEP, PLAYER_Z } from './config.js?v=20261213190235';
+import { TRACKS, buildTrack, segmentAt } from './track.js?v=20261213190235';
+import { Race } from './race.js?v=20261213190235';
+import { ghostAt, ghostTimeAt } from './ghost.js?v=20261213190235';
+import { Renderer } from './render.js?v=20261213190235';
+import { drawHud, gearbox } from './hud.js?v=20261213190235';
+import { Controls } from './input.js?v=20261213190235';
+import { sound } from './audio.js?v=20261213190235';
+import * as api from './api.js?v=20261213190235';
+import { load, store, unlocked, nextUnlock, trackOpen } from './save.js?v=20261213190235';
+import * as S from './screens.js?v=20261213190235';
+import { fmt } from './ui.js?v=20261213190235';
+import { text, title } from './font.js?v=20261213190235';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false;
-const renderer = new Renderer(ctx);
+// 3d.html asks for the 3D renderer; it draws under this canvas, which keeps the HUD and screens.
+// If WebGL or the art fails to load, the game falls back to the 2D renderer.
+const renderer = document.documentElement.dataset.render === '3d' ? await make3d() : new Renderer(ctx);
+
+async function make3d() {
+  const loading = (p) => {
+    ctx.fillStyle = '#120c2a';
+    ctx.fillRect(0, 0, W, H);
+    title(ctx, 'SUNSET APEX', W / 2, 92, 3);
+    text(ctx, `LOADING THE 3D TRACK ${Math.round(p * 100)}%`, W / 2, 150, { color: '#7ff6ff', align: 'center' });
+    ctx.fillStyle = '#2b1650';
+    ctx.fillRect(W / 2 - 80, 166, 160, 6);
+    ctx.fillStyle = '#ffd23f';
+    ctx.fillRect(W / 2 - 80, 166, Math.round(160 * p), 6);
+  };
+  loading(0);
+  try {
+    const { Renderer3D } = await import('./three/renderer3d.js?v=20261213190235');
+    return await Renderer3D.create(ctx, { onProgress: loading });
+  } catch (err) {
+    console.error('3D renderer failed, using 2D:', err);
+    document.querySelector('canvas.gl')?.remove();
+    ctx.canvas.classList.remove('over3d');
+    return new Renderer(ctx);
+  }
+}
 const controls = new Controls(canvas);
 const save = load();
 
@@ -356,6 +382,7 @@ function advance(r, input, dt) {
   while (g.acc >= STEP) {
     g.acc -= STEP;
     lap = r.step(input, STEP) || lap;
+    renderer.afterStep?.(r);
   }
   return lap;
 }
@@ -489,4 +516,4 @@ canvas.focus({ preventScroll: true });
 requestAnimationFrame(frame);
 
 // for play-testing on this machine
-if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__apex = { g, save, actions, controls };
+if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__apex = { g, save, actions, controls, renderer };

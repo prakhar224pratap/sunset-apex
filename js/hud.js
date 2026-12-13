@@ -1,8 +1,8 @@
 // The race HUD: laps and times, the gap to the ghost, a minimap, the rev dial and points.
-import { W, H, LAPS, kmh } from './config.js?v=20261212160203';
-import { text } from './font.js?v=20261212160203';
-import { panel, C, fmt, num } from './ui.js?v=20261212160203';
-import { TOUCH } from './input.js?v=20261212160203';
+import { W, H, LAPS, kmh } from './config.js?v=20261213190235';
+import { text } from './font.js?v=20261213190235';
+import { panel, C, fmt, num } from './ui.js?v=20261213190235';
+import { TOUCH } from './input.js?v=20261213190235';
 
 // six gears for every car; revs climb through each
 export function gearbox(car, speed) {

@@ -1,0 +1,5 @@
+Art used by the 3D renderer. All of it is CC0 (public domain); credit is not required but given.
+
+models/  Kenney, Car Kit 3.1 and Racing Kit 1.2 (kenney.nl), as uploaded by Kenney to
+         opengameart.org. Licences in models/LICENSE-kenney-*.txt.
+sky/     Poly Haven, "Venice Sunset" HDRI, 1k (polyhaven.com), CC0.
